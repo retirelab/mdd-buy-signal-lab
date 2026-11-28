@@ -1,6 +1,6 @@
 {
-  "checkedAt": "2026-11-27T22:49:37+00:00",
-  "ok": true,
+  "checkedAt": "2026-11-28T21:49:07+00:00",
+  "ok": false,
   "latestDate": "2026-11-26",
-  "error": null
+  "error": "CSV 수집 실패 · 마지막 정상 자료 유지"
 }
