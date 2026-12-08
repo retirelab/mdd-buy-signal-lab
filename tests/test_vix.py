@@ -1,5 +1,6 @@
 import importlib.util,json,tempfile,unittest
 from pathlib import Path
+from unittest.mock import patch
 spec=importlib.util.spec_from_file_location('v',Path(__file__).resolve().parents[1]/'scripts/update_vix.py');v=importlib.util.module_from_spec(spec);spec.loader.exec_module(v)
 from datetime import date,timedelta
 def csv_text(n=6000,start=date(2000,1,3),blank=None):
@@ -27,4 +28,26 @@ class VixTests(unittest.TestCase):
   old={'observations':v.parse_csv(csv_text())}
   holed=[r for i,r in enumerate(old['observations']) if not 100<=i<200]
   with self.assertRaises(ValueError):v.merge(old,holed)
+class DownloadRetryTests(unittest.TestCase):
+    @patch.object(v.time, 'sleep')
+    @patch.object(v.urllib.request, 'urlopen')
+    def test_retries_when_read_times_out(self, urlopen, sleep):
+        sample = csv_text()
+        read = urlopen.return_value.__enter__.return_value.read
+        read.side_effect = [TimeoutError('read timed out'), sample.encode('utf-8')]
+
+        self.assertEqual(v.download_csv(), sample)
+        self.assertEqual(urlopen.call_count, 2)
+        sleep.assert_called_once_with(v.RETRY_DELAYS[0])
+
+    @patch.object(v.time, 'sleep')
+    @patch.object(v.urllib.request, 'urlopen', side_effect=TimeoutError)
+    def test_stops_after_three_failed_attempts(self, urlopen, sleep):
+        with self.assertRaises(TimeoutError):
+            v.download_csv()
+
+        self.assertEqual(urlopen.call_count, 3)
+        self.assertEqual(sleep.call_count, 2)
+
+
 if __name__=='__main__':unittest.main()

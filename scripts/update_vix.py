@@ -8,14 +8,40 @@ Rules (same spirit as update_unemployment.py):
 - FRED values win on overlapping dates; older backfill rows that FRED lacks are kept
 - on any failure the existing file is left untouched and only the status file changes
 """
-import csv, io, json, math, os, sys, urllib.request
+import csv
+import io
+import json
+import math
+import os
+import sys
+import time
+import urllib.request
 from datetime import date, datetime, timezone
+from http.client import IncompleteRead
 from pathlib import Path
+from urllib.error import HTTPError, URLError
 
 URL = 'https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS'
 ROOT = Path(__file__).resolve().parents[1] / 'data' / 'macro'
 MIN_ROWS = 5000          # FRED VIXCLS has ~9,000 trading days since 1990
 VALID = (5.0, 150.0)     # VIX close has stayed within ~9–83 historically
+RETRY_DELAYS = (5, 15)
+
+
+def download_csv():
+    request = urllib.request.Request(URL, headers={'User-Agent': 'RetireLab-MDD/1.0', 'Accept': 'text/csv'})
+    for attempt in range(len(RETRY_DELAYS) + 1):
+        try:
+            with urllib.request.urlopen(request, timeout=45) as response:
+                return response.read(5_000_000).decode('utf-8-sig')
+        except (TimeoutError, ConnectionError, IncompleteRead, URLError) as exc:
+            if isinstance(exc, HTTPError) and exc.code not in (408, 429) and not 500 <= exc.code <= 599:
+                raise
+            if attempt == len(RETRY_DELAYS):
+                raise
+            delay = RETRY_DELAYS[attempt]
+            print(f'VIXCLS download attempt {attempt + 1} failed ({exc}); retrying in {delay}s', flush=True)
+            time.sleep(delay)
 
 
 def parse_csv(text):
@@ -72,13 +98,7 @@ def update(root=ROOT, download=None, now=None):
     data_path, status_path = root / 'VIXCLS.json', root / 'VIXCLS-status.json'
     old = json.loads(data_path.read_text()) if data_path.exists() else None
     try:
-        if download is None:
-            req = urllib.request.Request(URL, headers={'User-Agent': 'RetireLab-MDD/1.0', 'Accept': 'text/csv'})
-            with urllib.request.urlopen(req, timeout=30) as response:
-                text = response.read(5_000_000).decode('utf-8-sig')
-        else:
-            text = download()
-        rows = merge(old, parse_csv(text))
+        rows = merge(old, parse_csv((download or download_csv)()))
         if not old or old.get('observations') != rows:
             write_json(data_path, {
                 'seriesId': 'VIXCLS', 'sourceUrl': URL, 'units': 'Index', 'frequency': 'Daily (close)',
@@ -100,5 +120,4 @@ def update(root=ROOT, download=None, now=None):
 
 
 if __name__ == '__main__':
-    ok = update()
-    sys.exit(0 if ok or (ROOT / 'VIXCLS.json').exists() else 1)
+    sys.exit(0 if update() else 1)
