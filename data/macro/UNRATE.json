@@ -4,7 +4,7 @@
   "units": "Percent",
   "frequency": "Monthly",
   "seasonallyAdjusted": true,
-  "updatedAt": "2026-11-13T02:17:49+00:00",
+  "updatedAt": "2026-12-12T07:04:40+00:00",
   "origin": "FRED CSV",
   "observations": [
     {
@@ -3790,6 +3790,10 @@
     {
       "date": "2026-10-01",
       "value": 4.1
+    },
+    {
+      "date": "2026-11-01",
+      "value": 4.0
     }
   ]
 }
