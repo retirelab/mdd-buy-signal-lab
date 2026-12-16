@@ -3,7 +3,7 @@
   "sourceUrl": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS",
   "units": "Index",
   "frequency": "Daily (close)",
-  "updatedAt": "2026-12-12T07:09:23+00:00",
+  "updatedAt": "2026-12-16T07:05:02+00:00",
   "origin": "FRED CSV (CBOE VIX close); pre-FRED rows from CBOE backfill",
   "observations": [
     {
@@ -38557,6 +38557,14 @@
     {
       "date": "2026-12-10",
       "value": 26.23
+    },
+    {
+      "date": "2026-12-11",
+      "value": 23.25
+    },
+    {
+      "date": "2026-12-14",
+      "value": 24.61
     }
   ]
 }
