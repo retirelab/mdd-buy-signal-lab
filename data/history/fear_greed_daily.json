@@ -5,7 +5,7 @@
   "archive": "github.com/whit3rabbit/fear-greed-data (community archive, unofficial; gap 2020-06-05~2020-07-09)",
   "cnn": "https://production.dataviz.cnn.io/index/fearandgreed/graphdata (fear_and_greed_historical, ~1 year)"
  },
- "updatedAt": "2026-12-25T08:07:01+00:00",
+ "updatedAt": "2026-12-29T08:50:24+00:00",
  "observations": [
   {
    "date": "2011-01-03",
@@ -23985,7 +23985,13 @@
   },
   {
    "date": "2026-12-24",
-   "score": 54.3,
+   "score": 52.4,
+   "rating": "Neutral",
+   "source": "cnn"
+  },
+  {
+   "date": "2026-12-28",
+   "score": 52.2,
    "rating": "Neutral",
    "source": "cnn"
   }
