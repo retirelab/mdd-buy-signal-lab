@@ -943,5 +943,10 @@
     "date": "2026-12-30",
     "score": 49.1,
     "rating": "Neutral"
+  },
+  {
+    "date": "2026-12-31",
+    "score": 44.4,
+    "rating": "Fear"
   }
 ]
