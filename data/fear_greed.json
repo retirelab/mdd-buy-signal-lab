@@ -953,5 +953,10 @@
     "date": "2027-01-01",
     "score": 40.7,
     "rating": "Fear"
+  },
+  {
+    "date": "2027-01-02",
+    "score": 40.7,
+    "rating": "Fear"
   }
 ]
